@@ -27,6 +27,7 @@ public class PlayerRunner : MonoBehaviour
     public Transform model;
     public float spinSpeed = 360f;
 
+    public event Action OnJumped;
     public event Action OnDied;
     public event Action OnWon;
     public bool IsAlive { get; private set; } = true;
@@ -101,6 +102,7 @@ public class PlayerRunner : MonoBehaviour
             vel.y = jumpVelocity;
             bufferTimer = 0f;
             jumped = true;
+            OnJumped?.Invoke();
         }
 
         if (!jumped) vel.y -= extraGravity * Time.fixedDeltaTime;

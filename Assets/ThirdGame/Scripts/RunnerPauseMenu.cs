@@ -10,6 +10,7 @@ public class RunnerPauseMenu : MonoBehaviour
     public Conductor conductor;
 
     public GameObject panel;
+    public GameObject optionsPanel;        // opcional: panel de opciones que se abre desde la pausa
     public TMP_Text countdownText;
     public float countdownStep = 0.6f;
 
@@ -31,12 +32,21 @@ public class RunnerPauseMenu : MonoBehaviour
     void Start()
     {
         panel.SetActive(false);
+        if (optionsPanel != null) optionsPanel.SetActive(false);
         countdownText.gameObject.SetActive(false);
     }
 
     void Update()
     {
         if (!pauseAction.WasPressedThisFrame()) return;
+
+        // si las opciones estan abiertas, Esc / Start las cierra primero
+        if (optionsPanel != null && optionsPanel.activeSelf)
+        {
+            optionsPanel.SetActive(false);
+            return;
+        }
+
         if (paused) Resume(); else Pause();
     }
 
@@ -59,6 +69,7 @@ public class RunnerPauseMenu : MonoBehaviour
     {
         counting = true;
         panel.SetActive(false);
+        if (optionsPanel != null) optionsPanel.SetActive(false);
         countdownText.gameObject.SetActive(true);
 
         for (int i = 3; i > 0; i--)
