@@ -14,6 +14,8 @@ GameObject:
   - component: {fileID: 3589673504897548865}
   - component: {fileID: 5960618668883885757}
   - component: {fileID: 8764738164167102803}
+  - component: {fileID: 5876087216339874181}
+  - component: {fileID: 2279422112006445660}
   m_Layer: 0
   m_Name: Asteroid'
   m_TagString: Untagged
@@ -34098,3 +34100,33 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 0}
+--- !u!114 &5876087216339874181
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2305750037903746269}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4492b0e8ddc34745b75a56ae93215dc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ThemeTint
+  role: 0
+  brightness: 1
+  emission: 1.5
+--- !u!114 &2279422112006445660
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2305750037903746269}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: da151cab7ccf4844b8275cfb85b0c46c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BeatPulse
+  conductor: {fileID: 0}
+  pulseScale: 1.15
+  returnSpeed: 8
