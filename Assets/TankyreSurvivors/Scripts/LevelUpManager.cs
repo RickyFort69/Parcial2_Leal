@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class LevelUpManager : MonoBehaviour
 {
@@ -37,7 +38,14 @@ public class LevelUpManager : MonoBehaviour
             card.gameObject.SetActive(true);
             card.Setup(opt, StatLine(opt), Choose);
             spawned.Add(card.gameObject);
+
+            if (card.GetComponent<UiSelectScale>() == null)
+                card.gameObject.AddComponent<UiSelectScale>();
         }
+
+        // joystick / teclado: deja seleccionada la primera carta
+        if (spawned.Count > 0 && EventSystem.current != null)
+            EventSystem.current.SetSelectedGameObject(spawned[0]);
     }
 
     string StatLine(UpgradeData u)

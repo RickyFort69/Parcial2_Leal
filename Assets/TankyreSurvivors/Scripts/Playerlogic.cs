@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody))]
@@ -21,6 +21,10 @@ public class TankController : MonoBehaviour
             .With("Down", "<Keyboard>/s")
             .With("Left", "<Keyboard>/a")
             .With("Right", "<Keyboard>/d");
+
+        // joystick: stick izquierdo y cruceta (arriba/abajo = avanzar/retroceder, izquierda/derecha = girar)
+        moveAction.AddBinding("<Gamepad>/leftStick");
+        moveAction.AddBinding("<Gamepad>/dpad");
     }
 
     void OnEnable() => moveAction?.Enable();

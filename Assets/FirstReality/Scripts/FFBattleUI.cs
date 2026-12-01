@@ -1,4 +1,4 @@
-using System.Collections;
+ï»¿using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -9,8 +9,15 @@ public class FFBattleUI : MonoBehaviour
 {
     [Header("Referencias")]
     public BattleManager battle;
-    public FFUITheme theme;          // opcional: vacío = colores por defecto
-    public Camera worldCamera;       // opcional: vacío = Main Camera
+    public FFUITheme theme;          // opcional: vacÃ­o = colores por defecto
+    public Camera worldCamera;       // opcional: vacÃ­o = Main Camera
+
+    // ---------- eventos para el audio ----------
+
+    public event System.Action OnCursorMoved;   // movio la seleccion
+    public event System.Action OnConfirmed;     // acepto una opcion
+    public event System.Action OnCancelled;     // volvio atras
+    public event System.Action OnDenied;        // intento elegir algo no disponible (sin MP, por ejemplo)
 
     // ---------- tipos internos ----------
 
@@ -137,13 +144,14 @@ public class FFBattleUI : MonoBehaviour
         battle.MenuOpen = mode != Mode.None;
     }
 
-    // ---------- construcción de la interfaz ----------
+    // ---------- construcciÃ³n de la interfaz ----------
 
     void BuildCanvas()
     {
         var go = new GameObject("FFBattleCanvas", typeof(Canvas), typeof(CanvasScaler));
         var canvas = go.GetComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = -10;   // por debajo de la pausa y de cualquier otro Canvas
 
         var scaler = go.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
@@ -234,7 +242,7 @@ public class FFBattleUI : MonoBehaviour
 
     void EnsureRows()
     {
-        // el grupo lo crea el BattleManager, así que esperamos a que exista
+        // el grupo lo crea el BattleManager, asÃ­ que esperamos a que exista
         if (rowsBuilt || battle.party.Count == 0) return;
         rowsBuilt = true;
 
@@ -278,7 +286,7 @@ public class FFBattleUI : MonoBehaviour
         }
     }
 
-    // ---------- actualización de pantalla ----------
+    // ---------- actualizaciÃ³n de pantalla ----------
 
     void UpdateRows()
     {
@@ -378,7 +386,7 @@ public class FFBattleUI : MonoBehaviour
     {
         bool end = s == BattleState.Victory || s == BattleState.Defeat;
         bigText.gameObject.SetActive(end);
-        if (end) bigText.text = s == BattleState.Victory ? "¡VICTORIA!" : "DERROTA";
+        if (end) bigText.text = s == BattleState.Victory ? "Â¡VICTORIA!" : "DERROTA";
     }
 
     void ShowMessage(string msg)
@@ -420,7 +428,7 @@ public class FFBattleUI : MonoBehaviour
         Destroy(t.gameObject);
     }
 
-    // ---------- menús ----------
+    // ---------- menÃºs ----------
 
     void ManageMenu()
     {
@@ -445,7 +453,7 @@ public class FFBattleUI : MonoBehaviour
         commandList.entries.Clear();
 
         if (p.limitBreak != null && p.limit >= 1f)
-            commandList.entries.Add(new MenuEntry { label = "Límite", id = CommandId.Limit, action = p.limitBreak });
+            commandList.entries.Add(new MenuEntry { label = "LÃ­mite", id = CommandId.Limit, action = p.limitBreak });
 
         commandList.entries.Add(new MenuEntry
         {
@@ -535,13 +543,15 @@ public class FFBattleUI : MonoBehaviour
         if (l.selected < l.scroll) l.scroll = l.selected;
         if (l.selected >= l.scroll + l.Rows) l.scroll = l.selected - l.Rows + 1;
         RefreshList(l);
+        OnCursorMoved?.Invoke();
     }
 
     void ConfirmCommand()
     {
         if (commandList.entries.Count == 0) return;
         var e = commandList.entries[commandList.selected];
-        if (!e.enabled) return;
+        if (!e.enabled) { OnDenied?.Invoke(); return; }
+        OnConfirmed?.Invoke();
 
         switch (e.id)
         {
@@ -563,11 +573,12 @@ public class FFBattleUI : MonoBehaviour
     {
         if (magicList.entries.Count == 0) return;
         var e = magicList.entries[magicList.selected];
-        if (!e.enabled) return;
+        if (!e.enabled) { OnDenied?.Invoke(); return; }
+        OnConfirmed?.Invoke();
         BeginTarget(e.action, Mode.Magic);
     }
 
-    // ---------- selección de objetivo ----------
+    // ---------- selecciÃ³n de objetivo ----------
 
     void BeginTarget(ActionData a, Mode returnTo)
     {
@@ -613,6 +624,7 @@ public class FFBattleUI : MonoBehaviour
             : new List<Combatant> { targetPool[targetIndex] };
 
         battle.QueueCommand(actor, pendingAction, targets);
+        OnConfirmed?.Invoke();
         CloseMenu();
     }
 
@@ -620,15 +632,36 @@ public class FFBattleUI : MonoBehaviour
 
     void HandleInput()
     {
-        var kb = Keyboard.current;
-        if (kb == null || mode == Mode.None) return;
+        // en pausa (Time.timeScale = 0) el menu de combate no responde
+        if (mode == Mode.None || Time.timeScale == 0f) return;
 
-        bool goUp = kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame;
-        bool goDown = kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame;
-        bool goLeft = kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame;
-        bool goRight = kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame;
-        bool pressOk = kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.zKey.wasPressedThisFrame;
-        bool pressBack = kb.escapeKey.wasPressedThisFrame || kb.backspaceKey.wasPressedThisFrame || kb.xKey.wasPressedThisFrame;
+        var kb = Keyboard.current;
+        var gp = Gamepad.current;
+        if (kb == null && gp == null) return;
+
+        bool goUp = false, goDown = false, goLeft = false, goRight = false;
+        bool pressOk = false, pressBack = false;
+
+        if (kb != null)
+        {
+            goUp = kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame;
+            goDown = kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame;
+            goLeft = kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame;
+            goRight = kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame;
+            pressOk = kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.zKey.wasPressedThisFrame;
+            // Esc lo usa la pausa (GamePause). Para volver atras: Retroceso o X
+            pressBack = kb.backspaceKey.wasPressedThisFrame || kb.xKey.wasPressedThisFrame;
+        }
+
+        if (gp != null)
+        {
+            goUp |= gp.dpad.up.wasPressedThisFrame || gp.leftStick.up.wasPressedThisFrame;
+            goDown |= gp.dpad.down.wasPressedThisFrame || gp.leftStick.down.wasPressedThisFrame;
+            goLeft |= gp.dpad.left.wasPressedThisFrame || gp.leftStick.left.wasPressedThisFrame;
+            goRight |= gp.dpad.right.wasPressedThisFrame || gp.leftStick.right.wasPressedThisFrame;
+            pressOk |= gp.buttonSouth.wasPressedThisFrame;      // A / Cruz
+            pressBack |= gp.buttonEast.wasPressedThisFrame;     // B / Circulo
+        }
 
         switch (mode)
         {
@@ -644,6 +677,7 @@ public class FFBattleUI : MonoBehaviour
                 else if (pressOk) ConfirmMagic();
                 else if (pressBack)
                 {
+                    OnCancelled?.Invoke();
                     magicList.window.gameObject.SetActive(false);
                     mode = Mode.Command;
                 }
@@ -658,14 +692,16 @@ public class FFBattleUI : MonoBehaviour
                 {
                     targetIndex = (targetIndex - 1 + targetPool.Count) % targetPool.Count;
                     UpdateTargetText();
+                    OnCursorMoved?.Invoke();
                 }
                 else if (goRight || goDown)
                 {
                     targetIndex = (targetIndex + 1) % targetPool.Count;
                     UpdateTargetText();
+                    OnCursorMoved?.Invoke();
                 }
                 else if (pressOk) ConfirmTarget();
-                else if (pressBack) ExitTarget();
+                else if (pressBack) { OnCancelled?.Invoke(); ExitTarget(); }
                 break;
         }
     }

@@ -1,7 +1,9 @@
-using System;
+ï»¿using System;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public enum GameState { Playing, Won, Lost }
 
@@ -51,7 +53,7 @@ public class GameManager : MonoBehaviour
         int player = LayerMask.NameToLayer("Player");
         if (enemy >= 0 && player >= 0)
         {
-            Physics.IgnoreLayerCollision(enemy, enemy, true);     // enemigos no se empujan entre sí
+            Physics.IgnoreLayerCollision(enemy, enemy, true);     // enemigos no se empujan entre sÃ­
             Physics.IgnoreLayerCollision(enemy, player, true);    // ni empujan al jugador
         }
     }
@@ -65,7 +67,7 @@ public class GameManager : MonoBehaviour
     {
         if (State != GameState.Playing) return;
 
-        ElapsedTime += Time.deltaTime;     // se frena solo cuando el juego está en pausa
+        ElapsedTime += Time.deltaTime;     // se frena solo cuando el juego estÃ¡ en pausa
         if (ElapsedTime >= config.survivalTime) End(GameState.Won);
     }
 
@@ -86,14 +88,30 @@ public class GameManager : MonoBehaviour
         {
             if (victoryPanel != null) victoryPanel.SetActive(true);
             if (victoryStatsText != null) victoryStatsText.text = BuildStats();
+            FocusPanel(victoryPanel);
         }
         else
         {
             if (defeatPanel != null) defeatPanel.SetActive(true);
             if (defeatStatsText != null) defeatStatsText.text = BuildStats();
+            FocusPanel(defeatPanel);
         }
 
         OnStateChanged?.Invoke(result);
+    }
+
+    // joystick / teclado: deja seleccionado el primer boton de la pantalla
+    void FocusPanel(GameObject panel)
+    {
+        if (panel == null || EventSystem.current == null) return;
+
+        Button first = null;
+        foreach (var b in panel.GetComponentsInChildren<Button>(true))
+        {
+            if (b.GetComponent<UiSelectScale>() == null) b.gameObject.AddComponent<UiSelectScale>();
+            if (first == null && b.interactable) first = b;
+        }
+        if (first != null) EventSystem.current.SetSelectedGameObject(first.gameObject);
     }
 
     string BuildStats()

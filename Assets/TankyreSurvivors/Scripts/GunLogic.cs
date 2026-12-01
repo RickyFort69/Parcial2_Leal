@@ -1,11 +1,11 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class TankWeapon : MonoBehaviour
 {
     [Header("Referencias")]
     public Transform turret;          // la torreta (tu objeto Gun)
-    public Transform firePoint;       // objeto vacío en la punta del cañón
+    public Transform firePoint;       // objeto vacÃ­o en la punta del caÃ±Ã³n
     public Projectile projectilePrefab;
 
     [Header("Stats")]
@@ -22,15 +22,60 @@ public class TankWeapon : MonoBehaviour
 
     void Start() => cam = Camera.main;
 
+    bool usingGamepad;   // true cuando el ultimo que apunto fue el joystick
+
     void Update()
     {
-        if (Time.timeScale == 0f) return;              // pausa / menú de mejoras
-        if (Mouse.current == null || cam == null) return;
+        if (Time.timeScale == 0f) return;              // pausa / menu de mejoras
+        if (cam == null) return;
 
-        AimAtMouse();
+        var mouse = Mouse.current;
+        var pad = Gamepad.current;
+        bool shoot = false;
 
-        if (Mouse.current.leftButton.isPressed)
-            TryShoot();
+        if (pad != null)
+        {
+            Vector2 stick = pad.rightStick.ReadValue();
+            if (stick.sqrMagnitude > 0.16f)
+            {
+                usingGamepad = true;
+                AimWithStick(stick);
+            }
+            // gatillo derecho (RT / R2) o boton R1 / RB
+            if (pad.rightTrigger.ReadValue() > 0.4f || pad.rightShoulder.isPressed)
+            {
+                usingGamepad = true;
+                shoot = true;
+            }
+        }
+
+        if (mouse != null)
+        {
+            // si se mueve el mouse o se hace clic, vuelve a apuntar con el mouse
+            if (mouse.delta.ReadValue().sqrMagnitude > 0.5f || mouse.leftButton.wasPressedThisFrame)
+                usingGamepad = false;
+
+            if (!usingGamepad) AimAtMouse();
+            if (mouse.leftButton.isPressed) shoot = true;
+        }
+
+        if (shoot) TryShoot();
+    }
+
+    void AimWithStick(Vector2 stick)
+    {
+        // "arriba" del stick = arriba en la pantalla, sin importar como este inclinada la camara
+        Vector3 up = cam.transform.up;
+        Vector3 right = cam.transform.right;
+        up.y = 0f;
+        right.y = 0f;
+        if (up.sqrMagnitude < 0.001f || right.sqrMagnitude < 0.001f) return;
+
+        Vector3 dir = right.normalized * stick.x + up.normalized * stick.y;
+        if (dir.sqrMagnitude < 0.01f) return;
+
+        turret.rotation = Quaternion.RotateTowards(
+            turret.rotation, Quaternion.LookRotation(dir), turretTurnSpeed * Time.deltaTime);
     }
 
     void AimAtMouse()

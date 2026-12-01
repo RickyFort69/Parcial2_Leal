@@ -1,8 +1,9 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -37,11 +38,13 @@ public class MainMenu : MonoBehaviour
     GameObject mainPanel, shopPanel;
     TMP_Text scrapText;
     readonly List<ShopRow> rows = new List<ShopRow>();
+    OptionsPopup options;
 
     void Awake()
     {
         Time.timeScale = 1f;
         EnsureEventSystem();
+        options = gameObject.AddComponent<OptionsPopup>();   // ventana de opciones (volumen y pantalla completa)
         BuildCanvas();
         BuildMainPanel();
         BuildShopPanel();
@@ -58,7 +61,7 @@ public class MainMenu : MonoBehaviour
         if (es == null)
             es = new GameObject("EventSystem", typeof(EventSystem)).GetComponent<EventSystem>();
 
-        // el m�dulo viejo no funciona con el Input System nuevo
+        // el módulo viejo no funciona con el Input System nuevo
         var oldModule = es.GetComponent<StandaloneInputModule>();
         if (oldModule != null) Destroy(oldModule);
 
@@ -94,12 +97,12 @@ public class MainMenu : MonoBehaviour
         t.fontStyle = FontStyles.Bold;
         Place(t.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -150f), new Vector2(1600f, 180f));
 
-        MakeButton(mainPanel.transform, "Jugar", new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(520f, 100f), Play, out _);
-        MakeButton(mainPanel.transform, "Mejoras", new Vector2(0.5f, 0.5f), new Vector2(0f, -110f), new Vector2(520f, 100f), ShowShop, out _);
-        MakeButton(mainPanel.transform, "Salir", new Vector2(0.5f, 0.5f), new Vector2(0f, -240f), new Vector2(520f, 100f), Quit, out _);
+        MakeButton(mainPanel.transform, "Jugar", new Vector2(0.5f, 0.5f), new Vector2(0f, 110f), new Vector2(520f, 100f), Play, out _);
+        MakeButton(mainPanel.transform, "Mejoras", new Vector2(0.5f, 0.5f), new Vector2(0f, -20f), new Vector2(520f, 100f), ShowShop, out _);
+        MakeButton(mainPanel.transform, "Opciones", new Vector2(0.5f, 0.5f), new Vector2(0f, -150f), new Vector2(520f, 100f), options.Open, out _);
 
         if (Application.platform != RuntimePlatform.WebGLPlayer)
-            MakeButton(mainPanel.transform, "Salir", new Vector2(0.5f, 0.5f), new Vector2(0f, -240f), new Vector2(520f, 100f), Quit, out _);
+            MakeButton(mainPanel.transform, "Salir", new Vector2(0.5f, 0.5f), new Vector2(0f, -280f), new Vector2(520f, 100f), Quit, out _);
     }
 
     void BuildShopPanel()
@@ -110,7 +113,7 @@ public class MainMenu : MonoBehaviour
         header.fontStyle = FontStyles.Bold;
         Place(header.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(1400f, 110f));
 
-       
+        if (pool != null)
         {
             foreach (var u in pool.upgrades)
                 if (u != null) BuildRow(u, null, rows.Count);
@@ -163,8 +166,50 @@ public class MainMenu : MonoBehaviour
 
     // ---------- acciones ----------
 
-    void ShowMain() { mainPanel.SetActive(true); shopPanel.SetActive(false); }
-    void ShowShop() { mainPanel.SetActive(false); shopPanel.SetActive(true); Refresh(); }
+    void ShowMain()
+    {
+        mainPanel.SetActive(true);
+        shopPanel.SetActive(false);
+        FocusFirst(mainPanel);
+    }
+
+    void ShowShop()
+    {
+        mainPanel.SetActive(false);
+        shopPanel.SetActive(true);
+        Refresh();
+        FocusFirst(shopPanel);
+    }
+
+    // ---------- joystick / teclado ----------
+
+    void Update()
+    {
+        if (options != null && options.IsOpen) return;
+
+        // volver de la tienda con Esc o con B
+        bool back = (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
+                 || (Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame);
+        if (back && shopPanel.activeSelf) { ShowMain(); return; }
+
+        // si no hay nada seleccionado (por ejemplo tras un clic en el fondo), vuelve a seleccionar un boton
+        var es = EventSystem.current;
+        if (es == null) return;
+        var cur = es.currentSelectedGameObject;
+        bool ok = cur != null && cur.activeInHierarchy && cur.TryGetComponent<Selectable>(out var s) && s.interactable;
+        if (!ok) FocusFirst(mainPanel.activeSelf ? mainPanel : shopPanel);
+    }
+
+    void FocusFirst(GameObject panel)
+    {
+        if (EventSystem.current == null) return;
+        foreach (var b in panel.GetComponentsInChildren<Button>(false))
+        {
+            if (!b.interactable) continue;
+            EventSystem.current.SetSelectedGameObject(b.gameObject);
+            return;
+        }
+    }
 
     void Play() => SceneManager.LoadScene(gameScene);
 
@@ -243,15 +288,15 @@ public class MainMenu : MonoBehaviour
     {
         switch (s)
         {
-            case StatType.Damage: return "da�o";
+            case StatType.Damage: return "daño";
             case StatType.FireRate: return "cadencia";
             case StatType.MoveSpeed: return "velocidad";
             case StatType.TurnSpeed: return "giro";
-            case StatType.MaxHealth: return "vida m�xima";
-            case StatType.PickupRange: return "rango de recolecci�n";
+            case StatType.MaxHealth: return "vida máxima";
+            case StatType.PickupRange: return "rango de recolección";
             case StatType.ProjectileSpeed: return "velocidad de bala";
             case StatType.Range: return "alcance";
-            case StatType.HealthRegen: return "regeneraci�n";
+            case StatType.HealthRegen: return "regeneración";
             default: return s.ToString();
         }
     }
@@ -315,6 +360,7 @@ public class MainMenu : MonoBehaviour
         var btn = go.GetComponent<Button>();
         btn.targetGraphic = img;
         btn.onClick.AddListener(onClick);
+        go.AddComponent<UiSelectScale>();
 
         labelText = MakeText("Texto", rt, label, 40, TextAlignmentOptions.Center, Color.white);
         Stretch(labelText.rectTransform);
