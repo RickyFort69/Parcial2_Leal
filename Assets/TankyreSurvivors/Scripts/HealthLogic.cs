@@ -18,8 +18,8 @@ public class Health : MonoBehaviour
 
     public void TakeDamage(float amount)
     {
-        if (current <= 0f) return;                    // ya está muerto
-        if (Time.time < invulnerableUntil) return;    // inmune
+        if (current <= 0f) return;
+        if (Time.time < invulnerableUntil) return;
 
         invulnerableUntil = Time.time + invulnerabilityTime;
         current = Mathf.Max(0f, current - amount);

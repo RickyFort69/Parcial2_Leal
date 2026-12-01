@@ -21,7 +21,8 @@ public class Projectile : MonoBehaviour
         // ignorar al jugador y a cualquier parte del tanque
         if (other.GetComponentInParent<PlayerStats>() != null) return;
 
-        if (other.TryGetComponent<Health>(out var h))
+        var h = other.GetComponentInParent<Health>();
+        if (h != null)
         {
             h.TakeDamage(damage);
             if (pierceLeft > 0) pierceLeft--;
