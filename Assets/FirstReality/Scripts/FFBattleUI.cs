@@ -94,7 +94,7 @@ public class FFBattleUI : MonoBehaviour
         BuildCanvas();
         BuildEnemyWindow();
         commandList = BuildMenuList("Comandos", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-1070f, 30f), 320f, 4);
-        magicList = BuildMenuList("Magia", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-30f, 320f), 640f, 5);
+        magicList = BuildMenuList("Magia", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-1070f, 30f), 360f, 4);
         BuildTargetWindow();
         BuildMessageWindow();
         BuildWaveWindow();
