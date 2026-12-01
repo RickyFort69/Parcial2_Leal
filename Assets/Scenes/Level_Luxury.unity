@@ -140370,11 +140370,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9ccb00ec8bded8c4a975662a0d680c82, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RunnerSfx
-  player: {fileID: 0}
-  jump: {fileID: 0}
-  death: {fileID: 0}
-  win: {fileID: 0}
-  click: {fileID: 0}
+  player: {fileID: 2058984698}
+  jump: {fileID: 8300000, guid: 57a03db89316d2546865cad40685b16b, type: 3}
+  death: {fileID: 8300000, guid: a4b4543fba24499438f67d459948e33d, type: 3}
+  win: {fileID: 8300000, guid: a98a05583c4ac2c45a79c72efb0df896, type: 3}
+  click: {fileID: 8300000, guid: ead3c0bd32c69fb44bff66b7e2ed14fa, type: 3}
   volume: 0.8
 --- !u!82 &2058984700
 AudioSource:
