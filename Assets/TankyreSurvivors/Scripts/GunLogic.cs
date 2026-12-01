@@ -7,6 +7,7 @@ public class TankWeapon : MonoBehaviour
     public Transform turret;          // la torreta (tu objeto Gun)
     public Transform firePoint;       // objeto vacío en la punta del cañón
     public Projectile projectilePrefab;
+    public static event System.Action OnFired;
 
     [Header("Stats")]
     public float fireRate = 2f;           // disparos por segundo (attack speed)
@@ -96,6 +97,7 @@ public class TankWeapon : MonoBehaviour
     {
         if (Time.time < nextFireTime) return;
         nextFireTime = Time.time + 1f / fireRate;
+        OnFired?.Invoke();
 
         Vector3 dir = turret.forward;
         dir.y = 0f;

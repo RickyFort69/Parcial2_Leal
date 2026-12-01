@@ -9,6 +9,8 @@ public class Health : MonoBehaviour
 
     public event Action<float, float> OnChanged; // actual, máxima
     public event Action OnDied;
+    public static event Action<Health> AnyDamaged;
+    public static event Action<Health> AnyDied;
 
     float invulnerableUntil;
 
@@ -22,7 +24,8 @@ public class Health : MonoBehaviour
         invulnerableUntil = Time.time + invulnerabilityTime;
         current = Mathf.Max(0f, current - amount);
         OnChanged?.Invoke(current, maxHealth);
-        if (current <= 0f) OnDied?.Invoke();
+        if (current > 0f) AnyDamaged?.Invoke(this);
+        else { OnDied?.Invoke(); AnyDied?.Invoke(this); }
     }
 
     public void Heal(float amount)
