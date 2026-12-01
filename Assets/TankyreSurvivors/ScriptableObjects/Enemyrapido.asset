@@ -15,7 +15,7 @@ MonoBehaviour:
   displayName: 
   prefab: {fileID: 6787031392191666684, guid: 4f74571cb20169e4f812e856c451ea92, type: 3}
   maxHealth: 12
-  speed: 5.5
+  speed: 4
   contactDamage: 4
   damageCooldown: 0.8
   xpValue: 1

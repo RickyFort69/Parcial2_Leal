@@ -14765,7 +14765,7 @@ GameObject:
   m_Component:
   - component: {fileID: 352498444}
   m_Layer: 0
-  m_Name: /// Actors //
+  m_Name: /// Actors ///
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
