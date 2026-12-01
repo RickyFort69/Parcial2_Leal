@@ -27,6 +27,7 @@ public class MainMenu : MonoBehaviour
         public UpgradeData unlock;
         public TMP_Text info, level, buyLabel;
         public Button buy;
+        public RectTransform rect;   // NUEVO
     }
 
     static readonly Color BackColor = new Color(0.06f, 0.09f, 0.07f, 1f);
@@ -114,47 +115,66 @@ public class MainMenu : MonoBehaviour
         Place(header.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(1400f, 110f));
 
         if (pool != null)
-        {
             foreach (var u in pool.upgrades)
                 if (u != null) BuildRow(u, null, rows.Count);
-        }
 
         if (unlockables != null)
             foreach (var u in unlockables)
                 if (u != null) BuildRow(null, u, rows.Count);
 
-        MakeButton(shopPanel.transform, "Volver", new Vector2(0.5f, 0f), new Vector2(0f, 70f), new Vector2(400f, 90f), ShowMain, out _);
+        LayoutRows();
+
+        // Franja de abajo: Volver al centro, Borrar progreso a la izquierda, misma línea
+        MakeButton(shopPanel.transform, "Volver", new Vector2(0.5f, 0f), new Vector2(0f, 65f), new Vector2(400f, 80f), ShowMain, out _);
 
         if (devButtons)
-        {
-            
-            MakeButton(shopPanel.transform, "Borrar progreso", new Vector2(0f, 0f), new Vector2(230f, 165f), new Vector2(420f, 80f),
+            MakeButton(shopPanel.transform, "Borrar progreso", new Vector2(0f, 0f), new Vector2(230f, 65f), new Vector2(420f, 80f),
                        () => { MetaProgress.ResetAll(); Refresh(); }, out _);
-        }
+    }
+
+    // Reparte las filas entre el título y la franja de botones
+    void LayoutRows()
+    {
+        const float top = 150f;      // debajo del título
+        const float bottom = 130f;   // franja de Volver / Borrar progreso
+        int n = rows.Count;
+        if (n == 0) return;
+
+        float avail = 1080f - top - bottom;
+        float pitch = Mathf.Min(105f, avail / n);
+        float h = pitch - 8f;
+
+        for (int i = 0; i < n; i++)
+            Place(rows[i].rect, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f),
+                  new Vector2(0f, -(top + i * pitch)), new Vector2(1500f, h));
     }
 
     void BuildRow(MetaUpgradeData u, UpgradeData unlock, int index)
     {
-        float y = 170f + index * 105f;
-
         var rowGo = new GameObject("Fila" + index, typeof(RectTransform), typeof(Image));
         var rt = (RectTransform)rowGo.transform;
         rt.SetParent(shopPanel.transform, false);
-        Place(rt, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -y), new Vector2(1500f, 95f));
         var img = rowGo.GetComponent<Image>();
         img.color = PanelColor;
         img.raycastTarget = false;
 
-        var row = new ShopRow { data = u, unlock = unlock };
+        var row = new ShopRow { data = u, unlock = unlock, rect = rt };
 
         row.info = MakeText("Info", rt, "", 36, TextAlignmentOptions.MidlineLeft, Color.white);
         Place(row.info.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(25f, 0f), new Vector2(900f, 90f));
 
         row.level = MakeText("Nivel", rt, "", 40, TextAlignmentOptions.Midline, AccentColor);
-        Place(row.level.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(960f, 0f), new Vector2(160f, 90f));
+        Place(row.level.rectTransform, new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(940f, 0f), new Vector2(220f, 90f));
 
-        row.buy = MakeButton(rt, "", new Vector2(1f, 0.5f), new Vector2(-160f, 0f), new Vector2(280f, 70f),
+        row.buy = MakeButton(rt, "", new Vector2(1f, 0.5f), new Vector2(-170f, 0f), new Vector2(320f, 70f),
                              () => Buy(row), out row.buyLabel);
+
+        // evita que "Bloqueada" y "Desbloquear (100)" se partan en dos líneas
+        row.level.enableAutoSizing = true;
+        row.level.fontSizeMin = 24; row.level.fontSizeMax = 40;
+        row.buyLabel.enableAutoSizing = true;
+        row.buyLabel.fontSizeMin = 24; row.buyLabel.fontSizeMax = 40;
+
         rows.Add(row);
     }
 

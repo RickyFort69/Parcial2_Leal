@@ -128,7 +128,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 534100912}
-  - component: {fileID: 534100911}
+  - component: {fileID: 534100913}
   m_Layer: 0
   m_Name: MainMenu
   m_TagString: Untagged
@@ -136,26 +136,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &534100911
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 534100910}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 759b7aacbd614c947a764d4424ab8c02, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MainMenu
-  pool: {fileID: 11400000, guid: 2b6bf1dc0e5ebb549854033543ed2e46, type: 2}
-  unlockables:
-  - {fileID: 11400000, guid: b7afafb95d351254fa5053060f52d9cf, type: 2}
-  - {fileID: 11400000, guid: 0cfaeb11c6dd93445af21019e76c65a3, type: 2}
-  - {fileID: 11400000, guid: c7d823572da567c4db8a5e9f4d86fcc8, type: 2}
-  title: TANKYRE SURVIVORS
-  gameScene: Tankyre Survivors
-  devButtons: 1
 --- !u!4 &534100912
 Transform:
   m_ObjectHideFlags: 0
@@ -171,6 +151,26 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &534100913
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 534100910}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fc7f0f0c4cede574886ed7cd0349b03c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MainMenu
+  pool: {fileID: 11400000, guid: 2b6bf1dc0e5ebb549854033543ed2e46, type: 2}
+  unlockables:
+  - {fileID: 11400000, guid: b7afafb95d351254fa5053060f52d9cf, type: 2}
+  - {fileID: 11400000, guid: 0cfaeb11c6dd93445af21019e76c65a3, type: 2}
+  - {fileID: 11400000, guid: c7d823572da567c4db8a5e9f4d86fcc8, type: 2}
+  title: TANKYRE SURVIVORS
+  gameScene: Tankyre Survivors
+  devButtons: 1
 --- !u!1 &1266515216
 GameObject:
   m_ObjectHideFlags: 0

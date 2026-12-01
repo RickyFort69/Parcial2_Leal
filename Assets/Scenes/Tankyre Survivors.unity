@@ -1795,7 +1795,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 205718022}
-  - component: {fileID: 205718021}
+  - component: {fileID: 205718023}
   m_Layer: 0
   m_Name: PauseMenu
   m_TagString: Untagged
@@ -1803,24 +1803,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &205718021
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 205718020}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a457887749d0374499dd2abe5c755c34, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PauseMenu
-  pausePanel: {fileID: 1998272163}
-  resumeButton: {fileID: 1485327292}
-  restartButton: {fileID: 1724351461}
-  quitButton: {fileID: 1159710315}
-  game: {fileID: 0}
-  levelUpPanel: {fileID: 414817359}
 --- !u!4 &205718022
 Transform:
   m_ObjectHideFlags: 0
@@ -1836,6 +1818,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1675513514}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &205718023
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 205718020}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cbc2a79cd6f30b54cb3afb8ca3f40319, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RuntimePauseMenu
+  menuSceneName: MainMenu
+  battle: {fileID: 0}
+  blocked: 0
+  normalColor: {r: 1, g: 1, b: 1, a: 1}
+  selectedColor: {r: 1, g: 0.9, b: 0.3, a: 1}
 --- !u!1 &210827306
 GameObject:
   m_ObjectHideFlags: 0
